@@ -141,7 +141,12 @@ function observeChat() {
     if (typeof MutationObserver === 'undefined') return;
     const chat = document.getElementById('chat');
     if (!chat || chatObserver) return;
-    chatObserver = new MutationObserver(() => { if (settings?.enabled) scheduleHeaders(); });
+    // Perf : ignorer les mutations internes au texte (streaming token par token).
+    chatObserver = new MutationObserver((records) => {
+        if (!settings?.enabled) return;
+        if (records.every((r) => r.target instanceof Element && r.target.closest('.mes_text, .mes_reasoning'))) return;
+        scheduleHeaders();
+    });
     chatObserver.observe(chat, { childList: true, subtree: true });
 }
 
