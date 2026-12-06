@@ -20,6 +20,19 @@
     flex: 1 1 auto;
 }
 
+#tr_settings .tr-font-size {
+    flex: 1 1 150px;
+    min-width: 120px;
+    accent-color: var(--SmartThemeQuoteColor, #c8b080);
+}
+
+#tr_settings .tr-font-size-value {
+    min-width: 42px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+}
+
 #tr_settings .tr-row input[type="color"] {
     width: 48px;
     height: 32px;
@@ -72,6 +85,7 @@ html body.tr-on {
     --tr-text: #fcfcfc;
     --tr-name: #ffffff;
     --tr-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "SF Compact Text", system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --tr-font-size: 17px;
 }
 
 html body.tr-on #chat .mes,
@@ -151,10 +165,9 @@ html body.tr-on #chat .mes > .mesAvatarWrapper {
     margin: 0 !important;
 }
 
-html body.tr-on #chat .mes[is_user="true"] .tr-header .mesAvatarWrapper,
+/* Le persona garde son avatar, mais son nom reste masqué pour préserver la mise en page. */
 html body.tr-on #chat .mes[is_user="true"] .tr-header .name_text,
 html body.tr-on #chat .mes[is_user="true"] .tr-header .ch_name > .flex-container.flex1,
-html body.tr-on.documentstyle #chat .mes[is_user="true"] .mesAvatarWrapper,
 html body.tr-on.documentstyle #chat .mes[is_user="true"] .name_text {
     display: none !important;
 }
@@ -230,8 +243,8 @@ html body.tr-on #chat .mes .name_text {
 html body.tr-on #chat .mes .mes_text {
     color: var(--tr-text) !important;
     font-weight: 700 !important;
-    font-size: 17px !important;
-    line-height: 24px !important;
+    font-size: var(--tr-font-size, 17px) !important;
+    line-height: 1.42 !important;
     letter-spacing: -0.01em !important;
     padding: 0 !important;
     margin: 0 !important;

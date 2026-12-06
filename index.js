@@ -10,10 +10,14 @@ const LOG = '[Thème Roman]';
 const HEADER = 'tr-header';
 const HEX_RE = /^#[0-9a-f]{6}$/i;
 const DEFAULT_ITALIC = '#c8b080';
+const DEFAULT_FONT_SIZE = 17;
+const MIN_FONT_SIZE = 12;
+const MAX_FONT_SIZE = 22;
 
 const defaultSettings = Object.freeze({
     enabled: true,
     italic: DEFAULT_ITALIC,
+    fontSize: DEFAULT_FONT_SIZE,
 });
 
 const ctx = () => {
@@ -33,12 +37,18 @@ function sanitizeColor(value) {
     return HEX_RE.test(s) ? s : DEFAULT_ITALIC;
 }
 
+function sanitizeFontSize(value) {
+    const n = Number(value);
+    return Number.isFinite(n) ? Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(n))) : DEFAULT_FONT_SIZE;
+}
+
 function loadSettings() {
     const store = ctx()?.extensionSettings;
     const src = store?.[MODULE_NAME] || {};
     settings = {
         enabled: typeof src.enabled === 'boolean' ? src.enabled : defaultSettings.enabled,
         italic: sanitizeColor(src.italic),
+        fontSize: sanitizeFontSize(src.fontSize),
     };
     if (store) store[MODULE_NAME] = settings;
     return settings;
@@ -48,6 +58,8 @@ function applyColor() {
     const color = settings?.italic || DEFAULT_ITALIC;
     document.documentElement.style.setProperty('--tr-italic', color);
     document.body?.style.setProperty('--tr-italic', color);
+    document.documentElement.style.setProperty('--tr-font-size', `${settings?.fontSize || DEFAULT_FONT_SIZE}px`);
+    document.body?.style.setProperty('--tr-font-size', `${settings?.fontSize || DEFAULT_FONT_SIZE}px`);
 }
 
 function apply() {
@@ -169,6 +181,11 @@ const SETTINGS_HTML = `
         <input type="checkbox" id="tr_enabled">
       </div>
       <div class="tr-row">
+        <label for="tr_font_size">Taille du texte</label>
+        <input type="range" id="tr_font_size" class="tr-font-size" min="${MIN_FONT_SIZE}" max="${MAX_FONT_SIZE}" step="1">
+        <output id="tr_font_size_value" class="tr-font-size-value">${DEFAULT_FONT_SIZE}px</output>
+      </div>
+      <div class="tr-row">
         <label for="tr_italic">Couleur de l’italique</label>
         <input type="color" id="tr_italic" value="${DEFAULT_ITALIC}">
         <input type="text" id="tr_italic_hex" class="text_pole tr-hex" maxlength="7" spellcheck="false" value="${DEFAULT_ITALIC}">
@@ -186,13 +203,18 @@ function refreshUi() {
     const on = document.getElementById('tr_enabled');
     const color = document.getElementById('tr_italic');
     const hex = document.getElementById('tr_italic_hex');
-    if (!settings || !on || !color || !hex) return;
+    const fontSize = document.getElementById('tr_font_size');
+    const fontSizeValue = document.getElementById('tr_font_size_value');
+    if (!settings || !on || !color || !hex || !fontSize || !fontSizeValue) return;
     on.checked = !!settings.enabled;
     color.value = settings.italic;
     if (document.activeElement !== hex) hex.value = settings.italic;
+    fontSize.value = String(settings.fontSize);
+    fontSizeValue.value = `${settings.fontSize}px`;
     const disabled = !settings.enabled;
     color.disabled = disabled;
     hex.disabled = disabled;
+    fontSize.disabled = disabled;
 }
 
 function setItalic(value, persist) {
@@ -207,12 +229,21 @@ function bindSettingsUi() {
     const on = document.getElementById('tr_enabled');
     const color = document.getElementById('tr_italic');
     const hex = document.getElementById('tr_italic_hex');
+    const fontSize = document.getElementById('tr_font_size');
+    const fontSizeValue = document.getElementById('tr_font_size_value');
     const reset = document.getElementById('tr_italic_reset');
     on.addEventListener('change', () => {
         settings.enabled = on.checked;
         if (ctx()?.extensionSettings) ctx().extensionSettings[MODULE_NAME] = settings;
         save();
         apply();
+    });
+    fontSize.addEventListener('input', () => {
+        settings.fontSize = sanitizeFontSize(fontSize.value);
+        if (ctx()?.extensionSettings) ctx().extensionSettings[MODULE_NAME] = settings;
+        save();
+        applyColor();
+        refreshUi();
     });
     color.addEventListener('input', () => setItalic(color.value, true));
     hex.addEventListener('input', () => {
